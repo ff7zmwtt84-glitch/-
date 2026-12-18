@@ -34,6 +34,8 @@ header {
   justify-content: space-between;
   gap: 12px;
 }
+.brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.brand img { width: 46px; height: 46px; flex: 0 0 auto; border-radius: 50%; }
 h1 { margin: 0; font-size: 1.35rem; }
 h2 { margin: 0 0 2px; font-size: 1.15rem; }
 h3 { margin: 14px 0 6px; color: var(--muted); font-size: .82rem; }
@@ -92,4 +94,5 @@ h3 { margin: 14px 0 6px; color: var(--muted); font-size: .82rem; }
 @media (max-width: 390px) {
   .patient-weight span { display: none; }
   .grid { gap: 8px; }
+  .brand img { width: 40px; height: 40px; }
 }
