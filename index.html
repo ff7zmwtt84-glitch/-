@@ -1,106 +1,349 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>حساب الأدوية</title>
-  <link rel="icon" href="logo.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="logo.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <main class="app">
-    <header>
-      <div class="brand">
-        <img src="logo.svg" alt="شعار حساب الأدوية">
-        <h1>حساب الأدوية</h1>
-      </div>
-      <label class="patient-weight">
-        <span>وزن المريض</span>
-        <input id="patient-weight" type="number" inputmode="decimal" step="any" dir="ltr">
-        <b>kg</b>
-      </label>
-    </header>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>حساب الأدوية</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: single-column phone app. Sticky header with shared weight, tab bar, then one calculator card at a time. */
+:root{
+  --bg:#EDF2F0; --card:#FFFFFF; --ink:#12201E; --muted:#587069; --line:#D3DEDA;
+  --accent:#0B6E63; --accent-ink:#FFFFFF; --tint-drug:#DDF0EC; --tint-fluid:#DFE9F6; --tint-total:#EEF1F0;
+  --fluid-ink:#274B7F; --warn:#A8480A; --warn-bg:#FBEBDD;
+  --font:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D1614; --card:#15211E; --ink:#E5EFEC; --muted:#92A8A2;
+  --line:#28393A; --accent:#3FC1AF; --accent-ink:#04201C; --tint-drug:#16322E; --tint-fluid:#17273D; --tint-total:#1B2926;
+  --fluid-ink:#8FB6EE; --warn:#F0A26B; --warn-bg:#3A2616; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1614; --card:#15211E; --ink:#E5EFEC; --muted:#92A8A2; --line:#28393A; --accent:#3FC1AF; --accent-ink:#04201C;
+  --tint-drug:#16322E; --tint-fluid:#17273D; --tint-total:#1B2926; --fluid-ink:#8FB6EE; --warn:#F0A26B; --warn-bg:#3A2616; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;
+  padding-block:0 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:20;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);padding:14px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:1.35rem;margin:0;font-weight:700;letter-spacing:-.01em}
+.kg{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.kg label{font-size:.82rem;color:var(--muted);white-space:nowrap}
+.kg input{width:4.2em;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;font-size:1.1rem;text-align:right;padding:2px 0}
+.kg em{font-style:normal;color:var(--muted);font-size:.85rem}
+nav.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--line);padding:4px;border-radius:12px;margin-bottom:14px}
+nav.tabs button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:.92rem;padding:9px 4px;border-radius:9px;cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:thin}
+.chips button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.9rem;padding:7px 14px;border-radius:999px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;min-width:0}
+.card h2{margin:0 0 2px;font-size:1.15rem}
+.sub{color:var(--muted);font-size:.85rem;margin:0 0 14px}
+.sub bdi{direction:ltr}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{display:block;min-width:0}
+.fl{display:block;font-size:.82rem;color:var(--muted);margin-bottom:3px}
+.fi{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;min-width:0}
+.fi:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.fi input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;font-size:1.1rem;padding:9px 0;text-align:right;outline:none}
+.fi em{font-style:normal;font-size:.78rem;color:var(--muted);padding-inline-start:6px;white-space:nowrap;direction:ltr}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--muted);font-size:.85rem}
+details .grid{margin-top:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tile{border-radius:12px;padding:10px 8px;text-align:center;min-width:0}
+.tile .tl{font-size:.74rem;color:var(--muted);line-height:1.3}
+.tile .tv{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25;direction:ltr}
+.tile .tv small{font-size:.7rem;font-weight:500;margin-inline-start:2px}
+.tile .ts{font-size:.72rem;color:var(--muted)}
+.t-drug{background:var(--tint-drug)} .t-drug .tv{color:var(--accent)}
+.t-fluid{background:var(--tint-fluid)} .t-fluid .tv{color:var(--fluid-ink)}
+.t-total{background:var(--tint-total)}
+.big{display:flex;align-items:baseline;justify-content:space-between;background:var(--tint-drug);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.big .bl{font-size:.9rem;color:var(--muted)}
+.big .bv{font-size:2rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;direction:ltr}
+.big .bv small{font-size:.85rem;font-weight:500;margin-inline-start:4px}
+.rows{margin:0;padding:0;list-style:none}
+.rows li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.93rem}
+.rows li:first-child{border-top:0}
+.rows span:first-child{color:var(--muted)}
+.rows b{font-weight:600;font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap}
+.sec{font-size:.8rem;font-weight:600;color:var(--muted);letter-spacing:.02em;margin:14px 0 2px}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:9px 12px;font-size:.88rem;margin-bottom:10px}
+.note{color:var(--muted);font-size:.78rem;text-align:center;margin-top:18px}
+.fi select{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;font-size:1rem;padding:9px 0;outline:none}
+.btn{border:1px solid var(--accent);background:var(--tint-drug);color:var(--accent);font:inherit;font-weight:600;font-size:.9rem;padding:5px 12px;border-radius:999px;cursor:pointer}
+#agecard{padding:12px 16px}
+#agecard summary{font-weight:600;color:var(--ink);font-size:.95rem}
+.ageout{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px;font-size:1.1rem}
+.ageout b{font-variant-numeric:tabular-nums;direction:ltr}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 
-    <nav class="tabs" aria-label="أقسام التطبيق">
-      <button class="tab active" data-tab="drugs" aria-selected="true">الأدوية المستمرة</button>
-      <button class="tab" data-tab="gir" aria-selected="false">GIR السكر</button>
-      <button class="tab" data-tab="mix" aria-selected="false">التراكيز</button>
-    </nav>
+<div class="wrap" dir="rtl" lang="ar">
+  <header>
+    <h1>حساب الأدوية</h1>
+    <div class="kg"><label for="w">وزن المريض</label><input id="w" type="number" inputmode="decimal" step="any" dir="ltr" data-g="w" data-k="w"><em>kg</em></div>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="الأقسام">
+    <button role="tab" id="tab-drugs" aria-selected="true" data-tab="drugs">الأدوية المستمرة</button>
+    <button role="tab" id="tab-gir" aria-selected="false" data-tab="gir">GIR السكر</button>
+    <button role="tab" id="tab-mix" aria-selected="false" data-tab="mix">التراكيز</button>
+  </nav>
 
-    <details class="card age-card">
-      <summary>تقدير الوزن حسب العمر</summary>
-      <div class="grid">
-        <label class="field">
-          <span>العمر</span>
-          <div class="input-wrap"><input id="age-value" type="number" inputmode="decimal" step="any" dir="ltr"></div>
-        </label>
-        <label class="field">
-          <span>الوحدة</span>
-          <div class="input-wrap">
-            <select id="age-unit">
-              <option value="m">شهر</option>
-              <option value="y">سنة</option>
-            </select>
-          </div>
-        </label>
-      </div>
-      <div class="age-result" id="age-result">—</div>
-      <p class="footnote">تقدير تقريبي (APLS): حديث الولادة 3.5 kg، عمر 1–12 شهر = (0.5 × الأشهر) + 4، من 1 إلى 5 سنوات = (2 × العمر) + 8، من 6 إلى 12 سنة = (3 × العمر) + 7. استخدم الوزن الفعلي إن توفر.</p>
+  <details class="card" id="agecard">
+    <summary>تقدير الوزن حسب العمر</summary>
+    <div class="grid" style="margin-top:10px">
+      <label class="f" for="age-v"><span class="fl">العمر</span><span class="fi"><input id="age-v" type="number" inputmode="decimal" step="any" min="0" dir="ltr"></span></label>
+      <label class="f" for="age-u"><span class="fl">الوحدة</span><span class="fi"><select id="age-u"><option value="m">شهر</option><option value="y">سنة</option></select></span></label>
+    </div>
+    <div class="ageout" id="age-out" style="margin-top:8px">—</div>
+    <p class="sub" style="margin:6px 0 0">تقدير تقريبي (APLS): حديث الولادة 3.5 kg، عمر 1–12 شهر = (0.5 × الأشهر) + 4، من 1 إلى 5 سنوات = (2 × العمر) + 8، من 6 إلى 12 سنة = (3 × العمر) + 7. استخدم الوزن الفعلي إن توفر.</p>
+  </details>
+
+  <section id="p-drugs">
+    <div class="chips" id="chips"></div>
+    <div class="card" id="drugcard"></div>
+  </section>
+
+  <section id="p-gir" hidden>
+    <div class="card">
+      <h2>معدل تسريب الجلوكوز GIR</h2>
+      <p class="sub">GIR = المعدل × التركيز% × 10 ÷ (60 × الوزن)</p>
+      <div class="sec" style="margin-top:0">تحضير الكيس</div>
+      <div class="grid" id="gir-in1"></div>
+      <ul class="rows" id="out-gir-conc" style="margin-top:10px"></ul>
+      <div class="sec">المعدل</div>
+      <div class="grid" id="gir-in2"></div>
+      <div class="big" style="margin-top:12px"><span class="bl">GIR</span><span class="bv" id="gir-val">—</span></div>
+      <ul class="rows" id="out-gir"></ul>
+    </div>
+  </section>
+
+  <section id="p-mix" hidden>
+    <div class="card">
+      <h2>رفع تركيز الكيس</h2>
+      <p class="sub">كم أسحب من التركيز العالي ليصل الكيس للتركيز المطلوب</p>
+      <div class="grid" id="mix-in1"></div>
+      <div class="big" style="margin-top:12px"><span class="bl">الكمية المراد إضافتها</span><span class="bv" id="mix1-val">—</span></div>
+      <ul class="rows" id="out-mix1"></ul>
+    </div>
+    <div class="card">
+      <h2>التركيز الناتج</h2>
+      <p class="sub">التركيز بعد إضافة كمية معروفة للكيس</p>
+      <div class="grid" id="mix-in2"></div>
+      <div class="big" style="margin-top:12px"><span class="bl">التركيز الناتج</span><span class="bv" id="mix2-val">—</span></div>
+    </div>
+    <div class="card">
+      <h2>محلول HTS</h2>
+      <p class="sub">تحضير محلول ملحي مركّز من أمبولات HTS</p>
+      <div class="grid" id="hts-in1"></div>
+      <div class="big" style="margin-top:12px"><span class="bl">HTS المضاف للكيس</span><span class="bv" id="hts1-val">—</span></div>
+      <ul class="rows" id="out-hts1"></ul>
+      <div class="sec">أمبولة كاملة</div>
+      <div class="grid" id="hts-in2"></div>
+      <ul class="rows" id="out-hts2" style="margin-top:10px"></ul>
+    </div>
+  </section>
+
+  <p class="note">أداة مساعدة للحساب. راجع النتيجة قبل التحضير.</p>
+</div>
+
+<script>
+/* ---------- بيانات الأدوية (من ورقة Sheet2) ---------- */
+const DRUGS=[
+ {id:'dopamine',ar:'دوبامين',en:'Dopamine',du:'mcg/kg/min',f:1.44,tu:'mg',vs:200,vc:5,dose:40,rate:1},
+ {id:'dobutamine',ar:'دوبوتامين',en:'Dobutamine',du:'mcg/kg/min',f:1.44,tu:'mg',vs:250,vc:20,dose:20,rate:8},
+ {id:'adrenaline',ar:'أدرينالين',en:'Adrenaline',du:'mcg/kg/min',f:1.44,tu:'mg',vs:1,vc:1,dose:1,rate:4},
+ {id:'norepi',ar:'نورأدرينالين',en:'Norepinephrine',du:'mcg/kg/min',f:1.44,tu:'mg',vs:4,vc:4,dose:0.1,rate:1},
+ {id:'milrinone',ar:'ميلرينون',en:'Milrinone',du:'mcg/kg/min',f:1.44,tu:'mg',vs:10,vc:10,dose:1,rate:1},
+ {id:'lasix',ar:'لازكس',en:'Lasix',du:'mg/kg/hr',f:24,tu:'mg',vs:20,vc:2,dose:0.6,rate:1},
+ {id:'fentanyl',ar:'فنتانيل',en:'Fentanyl',du:'mcg/kg/hr',f:24,tu:'mcg',vs:100,vc:2,dose:4,rate:4,vials:[[100,2],[500,10]]},
+ {id:'midazolam',ar:'ميدازولام',en:'Midazolam',du:'mcg/kg/min',f:1.44,tu:'mg',vs:5,vc:1,dose:2,rate:1,vials:[[5,1],[15,3],[50,10]]},
+ {id:'prostin',ar:'بروستين',en:'Prostin',du:'mcg/kg/min',f:1.44,tu:'mg',vs:0.5,vc:1,dose:0.1,rate:1},
+ {id:'labetalol',ar:'لابيتالول',en:'Labetalol',du:'mg/kg/hr',f:24,tu:'mg',vs:100,vc:20,dose:0.5,rate:1},
+ {id:'actrapid',ar:'أنسولين',en:'Insulin',du:'unit/kg/hr',f:24,tu:'unit',vs:100,vc:1,dose:0.1,rate:1}
+];
+const DEF=()=>({
+  w:{w:3.2},
+  d:Object.fromEntries(DRUGS.map(d=>[d.id,{dose:d.dose,rate:d.rate,vs:d.vs,vc:d.vc}])),
+  gir:{bagV:80,bagC:3.3,srcC:50,srcV:20,rate:25},
+  mix:{bagV:86,bagC:3.3,want:10,srcC:50, bagV2:80,bagC2:3.3,srcC2:50,srcV2:14},
+  hts:{stock:20,target:3,ns:67,amp:10,total:100},
+  cur:'dopamine', tab:'drugs', age:{v:NaN,u:'m'}, ins:{u:50,v:50}, insM:1
+});
+let S=DEF();
+try{const raw=localStorage.getItem('drugcalc.v1'); if(raw){const o=JSON.parse(raw); S=Object.assign(DEF(),o); S.d=Object.assign(DEF().d,o.d||{});}}catch(e){}
+const save=()=>{try{localStorage.setItem('drugcalc.v1',JSON.stringify(S))}catch(e){}};
+
+/* ---------- أدوات ---------- */
+const ok=x=>typeof x==='number'&&isFinite(x);
+const fmt=(x,d=2)=>ok(x)?((+x.toFixed(d))+0).toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:d}):'—';
+const $=id=>document.getElementById(id);
+const val=(g,k)=>{const v=g==='w'?S.w[k]:g==='d'?S.d[S.cur][k]:S[g][k];return ok(v)?v:''};
+const field=(g,k,label,unit)=>`<label class="f" for="${g}-${k}"><span class="fl">${label}</span><span class="fi"><input id="${g}-${k}" type="number" inputmode="decimal" step="any" dir="ltr" data-g="${g}" data-k="${k}" value="${val(g,k)}"><em>${unit}</em></span></label>`;
+const row=(l,v)=>`<li><span>${l}</span><b>${v}</b></li>`;
+const u=(x,unit,d)=>ok(x)?`${fmt(x,d)} ${unit}`:'—';
+
+/* ---------- الأدوية ---------- */
+function drugById(id){return DRUGS.find(d=>d.id===id)}
+function renderChips(){
+  $('chips').innerHTML=DRUGS.map(d=>`<button type="button" data-drug="${d.id}" aria-pressed="${d.id===S.cur}" dir="ltr">${d.en}</button>`).join('');
+}
+function renderDrug(){
+  const d=drugById(S.cur),p=S.d[d.id];
+  const mt=d.id==='actrapid'?`<div class="chips" style="padding-bottom:4px"><button type="button" data-meth="1" aria-pressed="${S.insM!==2}">طريقة 1: تخفيف</button><button type="button" data-meth="2" aria-pressed="${S.insM===2}">طريقة 2: حجم 24 ساعة</button></div>`:'';
+  if(d.id==='actrapid'&&S.insM!==2){
+    $('drugcard').innerHTML=`<h2 dir="ltr" style="text-align:right">Insulin</h2>${mt}<p class="sub">المعدل = الجرعة × الوزن ÷ التركيز</p><div class="grid">${field('d','dose','الجرعة','unit/kg/hr')}${field('ins','u','كمية الأنسولين','unit')}</div><div class="grid" style="margin-top:10px">${field('ins','v','الحجم الكلي للمحلول','cc')}</div><div id="ins-out" style="margin-top:14px"></div>`;
+    calcDrug();return;
+  }
+  if(d.vials){p.vs=d.vials[0][0];p.vc=d.vials[0][1];}
+  const vsel=d.vials?`<p class="sub" dir="ltr" style="margin-top:10px;text-align:right">${d.vials.map(v=>v[0]+' '+d.tu+' in '+v[1]+' cc').join('  |  ')}</p>`:'';
+  const dz=d.du.includes('min')?'الجرعة × الوزن × 60 × 24 ÷ 1000':'الجرعة × الوزن × 24';
+  $('drugcard').innerHTML=`
+    <h2 dir="ltr" style="text-align:right">${d.en}</h2>${mt}
+    <p class="sub">${dz}</p>
+    <div class="grid">${field('d','dose','الجرعة',d.du)}${field('d','rate','المعدل (Rate)','cc/hr')}</div>
+    <div id="rate-hint" style="margin-top:8px"></div>
+    ${vsel}
+    <details${d.vials?' hidden':''}><summary>العبوة: <bdi dir="ltr">${fmt(p.vs,3)} ${d.tu} in ${fmt(p.vc,3)} cc</bdi> (تعديل)</summary>
+      <div class="grid">${field('d','vs','تركيز العبوة',d.tu)}${field('d','vc','حجم العبوة','cc')}</div>
     </details>
+    <div id="drugout" style="margin-top:14px"></div>`;
+  calcDrug();
+}
+function mixRows(d,p,drugCc,vol24){
+  const types=(d.vials||[[p.vs,p.vc]]).slice().sort((a,b)=>b[1]-a[1]);
+  let rem=drugCc,h='',whole=drugCc;
+  types.forEach((v,i)=>{
+    const last=i===types.length-1,n=Math.floor(rem/v[1]+1e-9);
+    rem=Math.max(0,rem-n*v[1]);
+    if(n>0)h+=row(`<bdi dir="ltr">${v[0]} ${d.tu} in ${v[1]} cc</bdi>`,`${n} × ${fmt(v[1])} cc = ${fmt(n*v[1])} cc`);
+    if(last&&rem>0.0005){h+=row(`تكملة: أمبولة كاملة <bdi dir="ltr">${v[0]} ${d.tu}</bdi>`,`1 × ${fmt(v[1])} cc`);whole=drugCc-rem+v[1];}
+  });
+  const tot=whole*vol24/drugCc, extra=(whole-drugCc)*p.vs/p.vc;
+  return `<div class="sec">الأمبولات (تُستخدم كلها بالكامل)</div><ul class="rows">${h}${row('كمية الدواء بعد التكملة',u(whole,'cc',3))}</ul>
+  <div class="sec">بعد التكملة (نفس التركيز)</div><ul class="rows">${row('الجرعة الإضافية بسبب التكملة',u(extra,d.tu,2))}${row('الحجم الكلي',u(tot,'cc'))}${row('السوائل المضافة',u(tot-whole,'cc'))}${row('تكفي لمدة',u(tot/p.rate,'ساعة',1))}</ul>`;
+}
+function calcIns(p,kg){
+  const q=S.ins,conc=q.u/q.v,r=Math.round(p.dose*kg/conc*100)/100;
+  $('ins-out').innerHTML=(ok(conc)&&conc>0&&ok(r)&&kg>0)?`<div class="big"><span class="bl">المعدل (Rate)</span><span class="bv">${fmt(r,2)}<small>cc/hr</small></span></div><ul class="rows">${row('التركيز',u(conc,'unit/cc',3))}${row('الجرعة في الساعة (الجرعة × الوزن)',u(p.dose*kg,'unit/hr',3))}</ul><div class="sec">التحضير</div><ul class="rows">${row('أنسولين من العبوة (100 unit/cc)',u(q.u/100,'cc',3))}${row('محلول مضاف',u(q.v-q.u/100,'cc',3))}${row('الحجم النهائي',u(q.v,'cc',2))}</ul>`:'<p class="sub">أدخل الوزن والجرعة وكمية الأنسولين والحجم.</p>';
+}
+function calcDrug(){
+  const d=drugById(S.cur),p=S.d[d.id],kg=S.w.w;
+  if(d.id==='actrapid'&&S.insM!==2){calcIns(p,kg);return}
+  const total=p.dose*kg*d.f, perHr=total/24, amps=total/p.vs, drugCc=amps*p.vc;
+  const vol24=p.rate*24, fluid0=vol24-drugCc, fluid=Math.abs(fluid0)<1e-6?0:fluid0;
+  const wAmps=Math.ceil(amps-1e-9), wCc=wAmps*p.vc, wTot=drugCc>0?wCc*vol24/drugCc:NaN, wFluid=wTot-wCc, hrs=p.rate>0?wTot/p.rate:NaN;
+  const valid=[total,amps,drugCc,vol24].every(ok)&&total>0&&p.rate>0;
+  let h='';
+  if(!valid){h=`<p class="sub">أدخل الوزن والجرعة والمعدل لعرض النتيجة.</p>`}
+  else{
+    if(fluid<0)h+=`<div class="warn">المعدل منخفض: حجم الدواء (${fmt(drugCc)} cc) أكبر من حجم 24 ساعة (${fmt(vol24)} cc). ارفع المعدل أو خفّض الجرعة.</div>`;
+    h+=`<div class="tiles">
+      <div class="tile t-drug"><div class="tl">كمية الدواء</div><div class="tv">${fmt(drugCc)}<small>cc</small></div><div class="ts">&nbsp;</div></div>
+      <div class="tile t-fluid"><div class="tl">السوائل المضافة</div><div class="tv">${fmt(fluid)}<small>cc</small></div><div class="ts">&nbsp;</div></div>
+      <div class="tile t-total"><div class="tl">الحجم الكلي 24 ساعة</div><div class="tv">${fmt(vol24)}<small>cc</small></div><div class="ts">&nbsp;</div></div>
+    </div>
+    <ul class="rows">
+      ${row('الجرعة الكلية في 24 ساعة',u(total,d.tu))}
+      ${row('الجرعة في الساعة',u(perHr,d.tu+'/hr',3))}
+    </ul>
+    ${mixRows(d,p,drugCc,vol24)}`;
+  }
+  const io=$('ins-out');
+  if(io){
+    const q=S.ins,conc=q.u/q.v,r=Math.round(p.dose*kg/conc*100)/100;
+    io.innerHTML=(ok(conc)&&conc>0&&ok(r))?`<ul class="rows">${row('التركيز',u(conc,'unit/cc',3))}${row('أنسولين من العبوة (100 unit/cc)',u(q.u/100,'cc',3))}${row('محلول مضاف',u(q.v-q.u/100,'cc',3))}${row('الجرعة في الساعة (الجرعة × الوزن)',u(p.dose*kg,'unit/hr',3))}${row('المعدل = الجرعة × الوزن ÷ التركيز',u(r,'cc/hr',2))}</ul><div style="margin-top:8px"><button type="button" class="btn" dir="ltr" data-rate="${r}">${fmt(r,2)} cc/hr</button> <span class="sub" style="margin:0">استخدامه كمعدل</span></div>`:'<p class="sub">أدخل كمية الأنسولين والحجم والوزن.</p>';
+  }
+  const hint=$('rate-hint');
+  if(hint){
+    if(ok(drugCc)&&drugCc>0){
+      const sug=Math.round(Math.ceil(drugCc/24/0.1-1e-9)*0.1*10)/10, cur=p.rate, okNow=ok(cur)&&cur*24>=drugCc-1e-6;
+      const st=okNow?`<span class="sub" style="margin:0">✓ السوائل المضافة ${fmt(Math.max(0,cur*24-drugCc))} cc</span>`:'';
+      const bt=(!ok(cur)||Math.abs(cur-sug)>1e-9)?`<span class="sub" style="margin:0">${okNow?'أقل معدل مناسب:':'المعدل المقترح:'}</span> <button type="button" class="btn" dir="ltr" data-rate="${sug}">${fmt(sug)} cc/hr</button> <span class="sub" style="margin:0">السوائل ${fmt(Math.max(0,sug*24-drugCc))} cc</span>`:'';
+      hint.innerHTML=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${st}${bt}</div>`;
+    }else hint.innerHTML='';
+  }
+  $('drugout').innerHTML=h;
+}
 
-    <section id="panel-drugs" class="panel">
-      <div id="drug-chips" class="chips"></div>
-      <article id="drug-card" class="card"></article>
-    </section>
+/* ---------- GIR ---------- */
+function renderGir(){
+  $('gir-in1').innerHTML=field('gir','bagV','حجم الكيس','cc')+field('gir','bagC','تركيز الكيس','%')+field('gir','srcC','التركيز المراد الأخذ منه','%')+field('gir','srcV','الكمية المضافة','cc');
+  $('gir-in2').innerHTML=field('gir','rate','المعدل (Rate)','cc/hr')+`<div class="f"><span class="fl">الوزن</span><span class="fi"><input id="gir-kgshow" disabled value="${fmt(S.w.w)}" dir="ltr"><em>kg</em></span></div>`;
+}
+const mixConc=(v1,c1,v2,c2)=>(c2*v2+c1*v1)/(v1+v2);
+function calcGir(){
+  const g=S.gir,kg=S.w.w;
+  const conc=mixConc(g.bagV,g.bagC,g.srcV,g.srcC);
+  $('out-gir-conc').innerHTML=row('الحجم النهائي',u(g.bagV+g.srcV,'cc'))+row('التركيز الناتج',u(conc,'%'));
+  const mgHr=g.rate*conc*10, gir=mgHr/(60*kg);
+  $('gir-val').innerHTML=ok(gir)&&kg>0?`${fmt(gir)}<small>mg/kg/min</small>`:'—';
+  $('out-gir').innerHTML=row('السكر في الساعة',u(mgHr,'mg/hr',1));
+  const k=$('gir-kgshow'); if(k)k.value=fmt(kg);
+}
 
-    <section id="panel-gir" class="panel" hidden>
-      <article class="card">
-        <h2>معدل تسريب الجلوكوز GIR</h2>
-        <p class="formula">GIR = المعدل × التركيز% × 10 ÷ (60 × الوزن)</p>
-        <h3>تحضير الكيس</h3>
-        <div id="gir-fields-1" class="grid"></div>
-        <ul id="gir-concentration" class="rows"></ul>
-        <h3>المعدل</h3>
-        <div id="gir-fields-2" class="grid"></div>
-        <div class="result"><span>GIR</span><strong id="gir-result">—</strong></div>
-        <ul id="gir-result-rows" class="rows"></ul>
-      </article>
-    </section>
+/* ---------- التراكيز ---------- */
+function renderMix(){
+  const m=S.mix,h=S.hts;
+  $('mix-in1').innerHTML=field('mix','bagV','حجم الكيس','cc')+field('mix','bagC','تركيز الكيس','')+field('mix','want','التركيز المطلوب','')+field('mix','srcC','التركيز المراد الأخذ منه','');
+  $('mix-in2').innerHTML=field('mix','bagV2','حجم الكيس','cc')+field('mix','bagC2','تركيز الكيس','')+field('mix','srcC2','التركيز المضاف','')+field('mix','srcV2','الكمية المضافة','cc');
+  $('hts-in1').innerHTML=field('hts','stock','تركيز HTS (2g/10cc)','%')+field('hts','target','التركيز المطلوب','%')+field('hts','ns','حجم الكيس N/S','cc');
+  $('hts-in2').innerHTML=field('hts','amp','حجم الأمبولة','cc')+field('hts','total','الحجم الكلي المطلوب','cc');
+}
+function calcMix(){
+  const m=S.mix,h=S.hts;
+  const x=(m.want-m.bagC)*m.bagV/(m.srcC-m.want);
+  const okx=ok(x)&&m.srcC>m.want&&x>=0;
+  $('mix1-val').innerHTML=okx?`${fmt(x)}<small>cc</small>`:'—';
+  $('out-mix1').innerHTML=okx?row('الحجم النهائي',u(m.bagV+x,'cc'))+row('التركيز الناتج',fmt(mixConc(m.bagV,m.bagC,x,m.srcC),2)):
+    `<li><span>التركيز المطلوب يجب أن يكون أعلى من تركيز الكيس وأقل من التركيز المراد الأخذ منه.</span></li>`;
+  const c2=mixConc(m.bagV2,m.bagC2,m.srcV2,m.srcC2);
+  $('mix2-val').textContent=fmt(c2);
+  // HTS (معادلة الملف)
+  const amp1=h.target*h.ns/h.stock, real=amp1*h.stock/(h.ns+amp1);
+  $('hts1-val').innerHTML=ok(amp1)?`${fmt(amp1)}<small>cc</small>`:'—';
+  $('out-hts1').innerHTML=row('الحجم النهائي',u(h.ns+amp1,'cc'))+row('التركيز الفعلي بعد الإضافة',u(real,'%'));
+  const nsAmp=h.amp*h.ns/amp1, tot=nsAmp+h.amp, hts=h.total*h.amp/tot;
+  $('out-hts2').innerHTML=row('N/S مع الأمبولة',u(nsAmp,'cc'))+row('الحجم الكلي',u(tot,'cc'))+row(`HTS لتحضير ${fmt(h.total,0)} cc`,u(hts,'cc'));
+}
 
-    <section id="panel-mix" class="panel" hidden>
-      <article class="card">
-        <h2>رفع تركيز الكيس</h2>
-        <p class="formula">كم أسحب من التركيز العالي ليصل الكيس للتركيز المطلوب</p>
-        <div id="mix-fields-1" class="grid"></div>
-        <div class="result"><span>الكمية المراد إضافتها</span><strong id="mix-amount-result">—</strong></div>
-        <ul id="mix-amount-rows" class="rows"></ul>
-      </article>
+/* ---------- ربط الأحداث ---------- */
+function calcAll(){calcDrug();calcGir();calcMix()}
+document.addEventListener('input',e=>{
+  const t=e.target; if(!t.dataset||!t.dataset.k)return;
+  const v=t.value===''?NaN:parseFloat(t.value), g=t.dataset.g, k=t.dataset.k;
+  if(g==='w')S.w[k]=v; else if(g==='d')S.d[S.cur][k]=v; else S[g][k]=v;
+  save(); calcAll();
+});
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-drug]'); if(c){S.cur=c.dataset.drug;save();renderChips();renderDrug();return}
+  const me=e.target.closest('[data-meth]'); if(me){S.insM=parseInt(me.dataset.meth,10);save();renderDrug();return}
+  const r=e.target.closest('[data-rate]'); if(r){S.d[S.cur].rate=parseFloat(r.dataset.rate);const ri=$('d-rate');if(ri)ri.value=r.dataset.rate;save();calcAll();return}
+  const uw=e.target.closest('[data-usew]'); if(uw){S.w.w=parseFloat(uw.dataset.usew);$('w').value=S.w.w;save();calcAll();return}
+  const v=e.target.closest('[data-vial]'); if(v){const [a,c2]=v.dataset.vial.split(',').map(Number);S.d[S.cur].vs=a;S.d[S.cur].vc=c2;save();renderDrug();return}
+  const b=e.target.closest('[data-tab]'); if(b)setTab(b.dataset.tab);
+});
+function setTab(t){
+  S.tab=t;save();
+  ['drugs','gir','mix'].forEach(n=>{$('p-'+n).hidden=n!==t;$('tab-'+n).setAttribute('aria-selected',n===t)});
+}
+function calcAge(){
+  const a=S.age,m=a.u==='y'?a.v*12:a.v;let w=NaN,note='';
+  if(ok(m)&&m>=0){
+    if(m<1)w=3.5; else if(m<=12)w=0.5*m+4;
+    else{const y=m/12; if(y<=5)w=2*y+8; else if(y<=12)w=3*y+7; else note='فوق 12 سنة: استخدم الوزن الفعلي'}
+  }
+  $('age-out').innerHTML=ok(w)?`<b>${fmt(w,1)} kg</b> <button type="button" class="btn" data-usew="${w.toFixed(1)}">استخدام كوزن للمريض</button>`:(note||'—');
+}
+const av=$('age-v'),au=$('age-u');
+av.value=ok(S.age.v)?S.age.v:'';au.value=S.age.u==='y'?'y':'m';
+av.addEventListener('input',()=>{S.age.v=av.value===''?NaN:parseFloat(av.value);save();calcAge()});
+au.addEventListener('change',()=>{S.age.u=au.value;save();calcAge()});
+calcAge();
+$('w').value=ok(S.w.w)?S.w.w:'';
+renderChips();renderDrug();renderGir();renderMix();calcAll();setTab(S.tab||'drugs');
+</script>
 
-      <article class="card">
-        <h2>التركيز الناتج</h2>
-        <p class="formula">التركيز بعد إضافة كمية معروفة للكيس</p>
-        <div id="mix-fields-2" class="grid"></div>
-        <div class="result"><span>التركيز الناتج</span><strong id="mix-concentration-result">—</strong></div>
-      </article>
-
-      <article class="card">
-        <h2>محلول HTS</h2>
-        <p class="formula">تحضير محلول ملحي مركّز من أمبولات HTS</p>
-        <div id="hts-fields-1" class="grid"></div>
-        <div class="result"><span>HTS المضاف للكيس</span><strong id="hts-result">—</strong></div>
-        <ul id="hts-result-rows" class="rows"></ul>
-        <h3>أمبولة كاملة</h3>
-        <div id="hts-fields-2" class="grid"></div>
-        <ul id="hts-ampoule-rows" class="rows"></ul>
-      </article>
-    </section>
-
-    <p class="disclaimer">أداة مساعدة للحساب. راجع النتيجة قبل التحضير.</p>
-  </main>
-  <script src="app.js"></script>
-</body>
-</html>
+</body></html>
