@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>حساب الأدوية</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>حساب الأدوية</h1>
+      <label class="patient-weight">
+        <span>وزن المريض</span>
+        <input id="patient-weight" type="number" inputmode="decimal" step="any" dir="ltr">
+        <b>kg</b>
+      </label>
+    </header>
+
+    <nav class="tabs" aria-label="أقسام التطبيق">
+      <button class="tab active" data-tab="drugs" aria-selected="true">الأدوية المستمرة</button>
+      <button class="tab" data-tab="gir" aria-selected="false">GIR السكر</button>
+      <button class="tab" data-tab="mix" aria-selected="false">التراكيز</button>
+    </nav>
+
+    <details class="card age-card">
+      <summary>تقدير الوزن حسب العمر</summary>
+      <div class="grid">
+        <label class="field">
+          <span>العمر</span>
+          <div class="input-wrap"><input id="age-value" type="number" inputmode="decimal" step="any" dir="ltr"></div>
+        </label>
+        <label class="field">
+          <span>الوحدة</span>
+          <div class="input-wrap">
+            <select id="age-unit">
+              <option value="m">شهر</option>
+              <option value="y">سنة</option>
+            </select>
+          </div>
+        </label>
+      </div>
+      <div class="age-result" id="age-result">—</div>
+      <p class="footnote">تقدير تقريبي (APLS): حديث الولادة 3.5 kg، عمر 1–12 شهر = (0.5 × الأشهر) + 4، من 1 إلى 5 سنوات = (2 × العمر) + 8، من 6 إلى 12 سنة = (3 × العمر) + 7. استخدم الوزن الفعلي إن توفر.</p>
+    </details>
+
+    <section id="panel-drugs" class="panel">
+      <div id="drug-chips" class="chips"></div>
+      <article id="drug-card" class="card"></article>
+    </section>
+
+    <section id="panel-gir" class="panel" hidden>
+      <article class="card">
+        <h2>معدل تسريب الجلوكوز GIR</h2>
+        <p class="formula">GIR = المعدل × التركيز% × 10 ÷ (60 × الوزن)</p>
+        <h3>تحضير الكيس</h3>
+        <div id="gir-fields-1" class="grid"></div>
+        <ul id="gir-concentration" class="rows"></ul>
+        <h3>المعدل</h3>
+        <div id="gir-fields-2" class="grid"></div>
+        <div class="result"><span>GIR</span><strong id="gir-result">—</strong></div>
+        <ul id="gir-result-rows" class="rows"></ul>
+      </article>
+    </section>
+
+    <section id="panel-mix" class="panel" hidden>
+      <article class="card">
+        <h2>رفع تركيز الكيس</h2>
+        <p class="formula">كم أسحب من التركيز العالي ليصل الكيس للتركيز المطلوب</p>
+        <div id="mix-fields-1" class="grid"></div>
+        <div class="result"><span>الكمية المراد إضافتها</span><strong id="mix-amount-result">—</strong></div>
+        <ul id="mix-amount-rows" class="rows"></ul>
+      </article>
+
+      <article class="card">
+        <h2>التركيز الناتج</h2>
+        <p class="formula">التركيز بعد إضافة كمية معروفة للكيس</p>
+        <div id="mix-fields-2" class="grid"></div>
+        <div class="result"><span>التركيز الناتج</span><strong id="mix-concentration-result">—</strong></div>
+      </article>
+
+      <article class="card">
+        <h2>محلول HTS</h2>
+        <p class="formula">تحضير محلول ملحي مركّز من أمبولات HTS</p>
+        <div id="hts-fields-1" class="grid"></div>
+        <div class="result"><span>HTS المضاف للكيس</span><strong id="hts-result">—</strong></div>
+        <ul id="hts-result-rows" class="rows"></ul>
+        <h3>أمبولة كاملة</h3>
+        <div id="hts-fields-2" class="grid"></div>
+        <ul id="hts-ampoule-rows" class="rows"></ul>
+      </article>
+    </section>
+
+    <p class="disclaimer">أداة مساعدة للحساب. راجع النتيجة قبل التحضير.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
